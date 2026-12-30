@@ -4,9 +4,10 @@ const $ = (id) => document.getElementById(id);
 const video = $("camera"), canvas = $("auraCanvas"), ctx = canvas.getContext("2d");
 const startBtn = $("startBtn"), stopBtn = $("stopBtn");
 let stream = null, landmarker = null, running = false, raf = 0;
-let color = "#36a8ff", intensity = .65, spread = .55, lastFrame = -1, lastTime = 0, frames = 0, fpsTime = 0;
+let color = "#36a8ff", intensity = .82, spread = .82, lastFrame = -1, lastTime = 0, frames = 0, fpsTime = 0, lastColorShift = 0;
 let latestLandmarks = [], particles = [];
 const options = {particles:true,rings:true,haze:true,flame:true};
+const auraPalette=["#39b8ff","#8b5cff","#ff4d80","#20e6bd","#ffb14b","#d9e8ff"];
 const connections = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[27,31],[28,30],[28,32]];
 
 function resize(){const r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width*devicePixelRatio);canvas.height=Math.round(r.height*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
@@ -115,7 +116,7 @@ function drawAura(landmarks,now){
   ctx.restore();
 }
 function drawParticles(){ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.life--;ctx.globalAlpha=Math.min(1,p.life/35)*intensity*.7;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.restore()}
-function loop(now){if(!running)return;raf=requestAnimationFrame(loop);if(video.readyState>=2&&video.currentTime!==lastFrame){lastFrame=video.currentTime;const result=landmarker.detectForVideo(video,now);latestLandmarks=result.landmarks||[];$("personCount").textContent=latestLandmarks.length;$("trackingText").textContent=latestLandmarks.length?"TRACKING: "+latestLandmarks.length+" SUBJECT(S)":"TRACKING: SEARCHING";}clearFrame();latestLandmarks.forEach(l=>drawAura(l,now));drawParticles();frames++;if(now-fpsTime>1000){$("fps").textContent=Math.round(frames*1000/(now-fpsTime))+" FPS";frames=0;fpsTime=now}}
+function loop(now){if(!running)return;raf=requestAnimationFrame(loop);if(video.readyState>=2&&video.currentTime!==lastFrame){lastFrame=video.currentTime;const result=landmarker.detectForVideo(video,now);latestLandmarks=result.landmarks||[];$("personCount").textContent=latestLandmarks.length;$("trackingText").textContent=latestLandmarks.length?"TRACKING: "+latestLandmarks.length+" SUBJECT(S)":"TRACKING: SEARCHING";}if(now-lastColorShift>9000){lastColorShift=now;color=auraPalette[Math.floor(Math.random()*auraPalette.length)];document.documentElement.style.setProperty("--accent",color);}clearFrame();latestLandmarks.forEach(l=>drawAura(l,now));drawParticles();frames++;if(now-fpsTime>1000){$("fps").textContent=Math.round(frames*1000/(now-fpsTime))+" FPS";frames=0;fpsTime=now}}
 async function start(){
   try{
     startBtn.disabled=true;
@@ -169,6 +170,7 @@ async function start(){
     }
 
     $("stageOverlay").classList.add("hidden");
+    $("stage").classList.add("live");
     running=true;
     setStatus(true,"ENGINE ONLINE");
     setEngine("ACTIVE");
@@ -196,11 +198,8 @@ async function start(){
     $("stageOverlay").querySelector("small").textContent=message;
   }
 }
-function stop(){running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;latestLandmarks=[];particles=[];clearFrame();$("stageOverlay").classList.remove("hidden");$("personCount").textContent="0";$("trackingText").textContent="TRACKING: INACTIVE";$("fps").textContent="-- FPS";startBtn.disabled=false;startBtn.textContent="⏻ ACTIVATE CAMERA";stopBtn.disabled=true;$("captureBtn").disabled=true;setStatus(false,"SYSTEM STANDBY");setEngine("IDLE")}
-startBtn.addEventListener("click",start);stopBtn.addEventListener("click",stop);
-document.querySelectorAll(".swatch").forEach(btn=>btn.addEventListener("click",()=>{document.querySelector(".swatch.selected")?.classList.remove("selected");btn.classList.add("selected");color=btn.dataset.color;document.documentElement.style.setProperty("--accent",color);$("themeName").textContent=btn.dataset.name}));
-$("intensity").addEventListener("input",e=>{intensity=Number(e.target.value)/100;$("intensityValue").textContent=e.target.value+"%"});
-$("radius").addEventListener("input",e=>{spread=Number(e.target.value)/100;$("radiusValue").textContent=e.target.value+"%"});
-[["particlesToggle","particles"],["ringsToggle","rings"],["hazeToggle","haze"],["flameToggle","flame"]].forEach(([id,key])=>$(id).addEventListener("change",e=>options[key]=e.target.checked));
+function stop(){running=false;cancelAnimationFrame(raf);$("stage").classList.remove("live");if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;latestLandmarks=[];particles=[];clearFrame();$("stageOverlay").classList.remove("hidden");$("personCount").textContent="0";$("trackingText").textContent="TRACKING: INACTIVE";$("fps").textContent="-- FPS";startBtn.disabled=false;startBtn.textContent="⏻ ACTIVATE CAMERA";stopBtn.disabled=true;$("captureBtn").disabled=true;setStatus(false,"SYSTEM STANDBY");setEngine("IDLE")}
+startBtn.addEventListener("click",start);
+stopBtn.addEventListener("click",stop);
 $("captureBtn").addEventListener("click",()=>{const out=document.createElement("canvas");out.width=video.videoWidth;out.height=video.videoHeight;const c=out.getContext("2d");c.save();c.translate(out.width,0);c.scale(-1,1);c.drawImage(video,0,0,out.width,out.height);c.restore();c.drawImage(canvas,0,0,out.width,out.height);const a=document.createElement("a");a.download="auravision-capture.png";a.href=out.toDataURL("image/png");a.click()});
 window.addEventListener("beforeunload",()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
