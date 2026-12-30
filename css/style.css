@@ -11,3 +11,13 @@
 .status-dot.active{animation:statusPulse 1.5s ease-in-out infinite}
 @keyframes statusPulse{50%{box-shadow:0 0 3px #35d6a0,0 0 18px #35d6a0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+.shell{max-width:1500px;padding-top:30px}.workspace{display:block}.stage-wrap{width:100%;padding:12px}.stage{aspect-ratio:16/9;max-height:calc(100vh - 310px);min-height:380px}.control-panel{display:none!important}
+.auto-hud{margin:15px auto 0;text-align:center;border:1px solid var(--line);background:linear-gradient(110deg,#0b1220e8,#11182ae8,#0b1220e8);padding:14px 16px;max-width:900px}
+.auto-hud-label{font:10px var(--display);letter-spacing:1.5px;color:#e2edff;display:flex;align-items:center;justify-content:center;gap:8px}
+.auto-hud-items{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:11px;color:#8594ae;font:8px var(--display);letter-spacing:1px}
+.auto-hud-items span:before{content:"◆";font-size:6px;color:var(--accent);margin-right:7px}
+.auto-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+.auto-actions .start-btn,.auto-actions .stop-btn,.auto-actions .capture-btn{width:auto;min-width:155px;margin:0;padding:12px 17px}
+.info-row{max-width:900px;margin:14px auto 0}
+@media(max-width:700px){.shell{padding:22px 9px 12px}.stage{aspect-ratio:4/5;max-height:65vh;min-height:340px}.auto-hud{padding:12px 7px}.auto-hud-items{gap:9px 13px;font-size:7px}.auto-actions{gap:6px}.auto-actions .start-btn,.auto-actions .stop-btn,.auto-actions .capture-btn{min-width:calc(33.3% - 5px);font-size:7px;padding:11px 3px}.info-row>div{padding:12px 7px;gap:6px;flex-direction:column;align-items:flex-start}}
