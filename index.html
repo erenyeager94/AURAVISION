@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070910">
+  <meta name="description" content="AURAVISION — real-time cinematic aura visualization using your camera.">
+  <title>AURAVISION — Aura Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">A</span><span>AURA<span class="brand-light">VISION</span><small>REAL-TIME VISUAL ENGINE</small></span></a>
+    <div class="top-status"><span class="status-dot" id="statusDot"></span><span id="statusText">SYSTEM STANDBY</span></div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span></span> CINEMATIC HUMAN TRACKING</div>
+      <h1>SEE THE <em>ENERGY.</em></h1>
+      <p>A real-time visual experience that wraps flowing light, particles and atmospheric effects around the human form.</p>
+    </section>
+    <section class="workspace">
+      <div class="stage-wrap">
+        <div class="stage-head"><span>LIVE VIEWPORT</span><span id="fps">-- FPS</span></div>
+        <div class="stage" id="stage">
+          <video id="camera" playsinline muted></video>
+          <canvas id="auraCanvas"></canvas>
+          <div class="stage-overlay" id="stageOverlay">
+            <div class="scan-icon"><span></span><span></span><span></span></div>
+            <strong>CAMERA OFFLINE</strong><small>Enable your camera to initialize the aura engine.</small>
+          </div>
+          <div class="view-label"><span class="live-dot"></span> LIVE FEED</div>
+          <div class="corner corner-tl"></div><div class="corner corner-tr"></div><div class="corner corner-bl"></div><div class="corner corner-br"></div>
+        </div>
+        <div class="stage-foot"><span id="trackingText">TRACKING: INACTIVE</span><span>LOCAL CAMERA PROCESSING</span></div>
+      </div>
+      <aside class="control-panel">
+        <div class="panel-title"><span>ENGINE CONTROL</span><span class="tiny-orb"></span></div>
+        <button class="start-btn" id="startBtn"><span class="power">⏻</span> ACTIVATE CAMERA</button>
+        <button class="stop-btn" id="stopBtn" disabled>STOP CAMERA</button>
+        <div class="control-section">
+          <div class="section-label">AURA SPECTRUM <span id="themeName">ELECTRIC BLUE</span></div>
+          <div class="swatches">
+            <button class="swatch selected" data-color="#36a8ff" data-name="ELECTRIC BLUE" aria-label="Electric blue"></button>
+            <button class="swatch" data-color="#b14cff" data-name="NEBULA PURPLE" aria-label="Nebula purple"></button>
+            <button class="swatch" data-color="#ff405f" data-name="CRIMSON" aria-label="Crimson"></button>
+            <button class="swatch" data-color="#21e6b5" data-name="MINT" aria-label="Mint"></button>
+            <button class="swatch" data-color="#f2a94b" data-name="SOLAR" aria-label="Solar"></button>
+            <button class="swatch" data-color="#d8e3ff" data-name="PHANTOM" aria-label="Phantom"></button>
+          </div>
+        </div>
+        <div class="control-section">
+          <div class="range-head"><label for="intensity">ENERGY INTENSITY</label><output id="intensityValue">65%</output></div>
+          <input id="intensity" type="range" min="10" max="100" value="65">
+        </div>
+        <div class="control-section">
+          <div class="range-head"><label for="radius">AURA SPREAD</label><output id="radiusValue">55%</output></div>
+          <input id="radius" type="range" min="15" max="100" value="55">
+        </div>
+        <div class="control-section toggles">
+          <label class="toggle-row">Particle field <input id="particlesToggle" type="checkbox" checked><span class="toggle"></span></label>
+          <label class="toggle-row">Energy rings <input id="ringsToggle" type="checkbox" checked><span class="toggle"></span></label>
+          <label class="toggle-row">Atmospheric haze <input id="hazeToggle" type="checkbox" checked><span class="toggle"></span></label>
+        </div>
+        <div class="panel-actions"><button id="captureBtn" disabled>◎ CAPTURE FRAME</button></div>
+        <p class="privacy-note">Your camera feed stays in this browser session. Nothing is uploaded or recorded automatically.</p>
+      </aside>
+    </section>
+    <section class="info-row">
+      <div><span class="info-number" id="personCount">0</span><span>SUBJECTS TRACKED</span></div>
+      <div><span class="info-number" id="engineState">IDLE</span><span>ENGINE STATE</span></div>
+      <div><span class="info-number">POSE AI</span><span>DETECTION MODE</span></div>
+    </section>
+    <footer> AURAVISION <span>—</span> AN EXPERIMENT IN DIGITAL ATMOSPHERE <span class="disclaimer">Visual effects are artistic, not a reading of real energy, emotion or personality.</span></footer>
+  </main>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
