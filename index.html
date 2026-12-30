@@ -38,38 +38,11 @@
         </div>
         <div class="stage-foot"><span id="trackingText">TRACKING: INACTIVE</span><span>LOCAL CAMERA PROCESSING</span></div>
       </div>
-      <aside class="control-panel">
-        <div class="panel-title"><span>ENGINE CONTROL</span><span class="tiny-orb"></span></div>
-        <button class="start-btn" id="startBtn"><span class="power">⏻</span> ACTIVATE CAMERA</button>
-        <button class="stop-btn" id="stopBtn" disabled>STOP CAMERA</button>
-        <div class="control-section">
-          <div class="section-label">AURA SPECTRUM <span id="themeName">ELECTRIC BLUE</span></div>
-          <div class="swatches">
-            <button class="swatch selected" data-color="#36a8ff" data-name="ELECTRIC BLUE" aria-label="Electric blue"></button>
-            <button class="swatch" data-color="#b14cff" data-name="NEBULA PURPLE" aria-label="Nebula purple"></button>
-            <button class="swatch" data-color="#ff405f" data-name="CRIMSON" aria-label="Crimson"></button>
-            <button class="swatch" data-color="#21e6b5" data-name="MINT" aria-label="Mint"></button>
-            <button class="swatch" data-color="#f2a94b" data-name="SOLAR" aria-label="Solar"></button>
-            <button class="swatch" data-color="#d8e3ff" data-name="PHANTOM" aria-label="Phantom"></button>
-          </div>
-        </div>
-        <div class="control-section">
-          <div class="range-head"><label for="intensity">ENERGY INTENSITY</label><output id="intensityValue">65%</output></div>
-          <input id="intensity" type="range" min="10" max="100" value="65">
-        </div>
-        <div class="control-section">
-          <div class="range-head"><label for="radius">AURA SPREAD</label><output id="radiusValue">55%</output></div>
-          <input id="radius" type="range" min="15" max="100" value="55">
-        </div>
-        <div class="control-section toggles">
-          <label class="toggle-row">Particle field <input id="particlesToggle" type="checkbox" checked><span class="toggle"></span></label>
-          <label class="toggle-row">Energy rings <input id="ringsToggle" type="checkbox" checked><span class="toggle"></span></label>
-          <label class="toggle-row">Atmospheric haze <input id="hazeToggle" type="checkbox" checked><span class="toggle"></span></label>
-          <label class="toggle-row">Shadow flame <input id="flameToggle" type="checkbox" checked><span class="toggle"></span></label>
-        </div>
-        <div class="panel-actions"><button id="captureBtn" disabled>◎ CAPTURE FRAME</button></div>
-        <p class="privacy-note">Your camera feed stays in this browser session. Nothing is uploaded or recorded automatically.</p>
-      </aside>
+      <div class="auto-hud">
+<div class="auto-hud-label"><span class="live-dot"></span> AUTONOMOUS EFFECTS</div>
+<div class="auto-hud-items"><span>SHADOW FLAME</span><span>SMOKE FIELD</span><span>ENERGY PARTICLES</span><span>ADAPTIVE COLOUR</span></div>
+<div class="auto-actions"><button class="start-btn" id="startBtn"><span class="power">⏻</span> ACTIVATE EXPERIENCE</button><button class="stop-btn" id="stopBtn" disabled>STOP CAMERA</button><button class="capture-btn" id="captureBtn" disabled>◎ CAPTURE FRAME</button></div>
+</div>
     </section>
     <section class="info-row">
       <div><span class="info-number" id="personCount">0</span><span>SUBJECTS TRACKED</span></div>
