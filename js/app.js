@@ -33,7 +33,86 @@ function drawAura(landmarks,now){
 }
 function drawParticles(){ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.life--;ctx.globalAlpha=Math.min(1,p.life/35)*intensity*.7;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.restore()}
 function loop(now){if(!running)return;raf=requestAnimationFrame(loop);if(video.readyState>=2&&video.currentTime!==lastFrame){lastFrame=video.currentTime;const result=landmarker.detectForVideo(video,now);latestLandmarks=result.landmarks||[];$("personCount").textContent=latestLandmarks.length;$("trackingText").textContent=latestLandmarks.length?"TRACKING: "+latestLandmarks.length+" SUBJECT(S)":"TRACKING: SEARCHING";}clearFrame();latestLandmarks.forEach(l=>drawAura(l,now));drawParticles();frames++;if(now-fpsTime>1000){$("fps").textContent=Math.round(frames*1000/(now-fpsTime))+" FPS";frames=0;fpsTime=now}}
-async function start(){try{startBtn.disabled=true;startBtn.textContent="INITIALIZING...";setStatus(false,"LOADING AI MODEL");setEngine("LOAD");const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm");landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:4,minPoseDetectionConfidence:.45,minTrackingConfidence:.45});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await video.play();$("stageOverlay").classList.add("hidden");running=true;setStatus(true,"ENGINE ONLINE");setEngine("ACTIVE");startBtn.textContent="CAMERA ACTIVE";stopBtn.disabled=false;$("captureBtn").disabled=false;fpsTime=performance.now();raf=requestAnimationFrame(loop)}catch(err){console.error(err);stop();setStatus(false,"INITIALIZATION FAILED");setEngine("ERROR");startBtn.disabled=false;startBtn.textContent="RETRY CAMERA";$("stageOverlay").classList.remove("hidden");$("stageOverlay").querySelector("strong").textContent="CAMERA UNAVAILABLE";$("stageOverlay").querySelector("small").textContent=err.name==="NotAllowedError"?"Allow camera permission in your browser and retry.":"Check camera access and internet connection, then retry."}}
+async function start(){
+  try{
+    startBtn.disabled=true;
+    startBtn.textContent="REQUESTING CAMERA...";
+    setStatus(false,"WAITING FOR CAMERA");
+    setEngine("STARTING");
+
+    if(!navigator.mediaDevices?.getUserMedia){
+      throw new Error("Camera access requires HTTPS and a supported browser.");
+    }
+
+    // Ask for camera access immediately after the user's button click.
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},
+      audio:false
+    });
+    video.srcObject=stream;
+    await video.play();
+
+    startBtn.textContent="LOADING AI...";
+    setStatus(false,"LOADING AI MODEL");
+    const vision=await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm"
+    );
+
+    const modelOptions={
+      runningMode:"VIDEO",
+      numPoses:4,
+      minPoseDetectionConfidence:.45,
+      minTrackingConfidence:.45
+    };
+
+    // Use GPU when available; fall back to CPU on unsupported devices.
+    try{
+      landmarker=await PoseLandmarker.createFromOptions(vision,{
+        ...modelOptions,
+        baseOptions:{
+          modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+          delegate:"GPU"
+        }
+      });
+    }catch(gpuError){
+      console.warn("GPU delegate unavailable; switching to CPU.",gpuError);
+      landmarker=await PoseLandmarker.createFromOptions(vision,{
+        ...modelOptions,
+        baseOptions:{
+          modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+          delegate:"CPU"
+        }
+      });
+    }
+
+    $("stageOverlay").classList.add("hidden");
+    running=true;
+    setStatus(true,"ENGINE ONLINE");
+    setEngine("ACTIVE");
+    startBtn.textContent="CAMERA ACTIVE";
+    stopBtn.disabled=false;
+    $("captureBtn").disabled=false;
+    fpsTime=performance.now();
+    raf=requestAnimationFrame(loop);
+  }catch(err){
+    console.error(err);
+    stop();
+    setStatus(false,"INITIALIZATION FAILED");
+    setEngine("ERROR");
+    startBtn.disabled=false;
+    startBtn.textContent="RETRY CAMERA";
+    $("stageOverlay").classList.remove("hidden");
+    $("stageOverlay").querySelector("strong").textContent="CAMERA UNAVAILABLE";
+    const message=err.name==="NotAllowedError"
+      ?"Camera permission was blocked. Allow camera access for this site, then retry."
+      :err.name==="NotFoundError"
+      ?"No camera was found on this device."
+      :err.name==="NotReadableError"
+      ?"The camera is busy in another app. Close that app and retry."
+      :"Check camera access and your internet connection, then retry.";
+    $("stageOverlay").querySelector("small").textContent=message;
+  }
+}
 function stop(){running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;latestLandmarks=[];particles=[];clearFrame();$("stageOverlay").classList.remove("hidden");$("personCount").textContent="0";$("trackingText").textContent="TRACKING: INACTIVE";$("fps").textContent="-- FPS";startBtn.disabled=false;startBtn.textContent="⏻ ACTIVATE CAMERA";stopBtn.disabled=true;$("captureBtn").disabled=true;setStatus(false,"SYSTEM STANDBY");setEngine("IDLE")}
 startBtn.addEventListener("click",start);stopBtn.addEventListener("click",stop);
 document.querySelectorAll(".swatch").forEach(btn=>btn.addEventListener("click",()=>{document.querySelector(".swatch.selected")?.classList.remove("selected");btn.classList.add("selected");color=btn.dataset.color;document.documentElement.style.setProperty("--accent",color);$("themeName").textContent=btn.dataset.name}));
